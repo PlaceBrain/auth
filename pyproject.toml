@@ -6,11 +6,14 @@ readme = "README.md"
 requires-python = ">=3.14"
 dependencies = [
     "alembic>=1.18.4",
+    "asyncpg>=0.31.0",
+    "bcrypt>=4.0.0",
     "dishka>=1.7.2",
     "greenlet>=3.3.0",
     "grpcio>=1.76.0",
-    "placebrain-contracts>=0.1.4",
+    "placebrain-contracts>=0.2.0",
     "pydantic-settings>=2.12.0",
+    "pyjwt>=2.0.0",
     "sqlalchemy>=2.0.45",
 ]
 
