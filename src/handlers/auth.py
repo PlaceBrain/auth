@@ -35,9 +35,7 @@ class AuthHandler(AuthServiceServicer):
     ) -> RegisterResponse:
         logger.info("Register called for email: %s", request.email)
         try:
-            user_id = await auth_service.register(
-                request.username, request.email, request.password
-            )
+            user_id = await auth_service.register(request.username, request.email, request.password)
             return RegisterResponse(user_id=user_id)
         except ValueError as e:
             msg = str(e)
@@ -54,9 +52,7 @@ class AuthHandler(AuthServiceServicer):
     ) -> LoginResponse:
         logger.info("Login called for email: %s", request.email)
         try:
-            access_token, refresh_token = await auth_service.login(
-                request.email, request.password
-            )
+            access_token, refresh_token = await auth_service.login(request.email, request.password)
             return LoginResponse(access_token=access_token, refresh_token=refresh_token)
         except ValueError:
             await context.abort(grpc.StatusCode.UNAUTHENTICATED, "Invalid email or password")
@@ -71,12 +67,8 @@ class AuthHandler(AuthServiceServicer):
     ) -> RefreshTokensResponse:
         logger.info("RefreshTokens called")
         try:
-            access_token, refresh_token = await auth_service.refresh_tokens(
-                request.refresh_token
-            )
-            return RefreshTokensResponse(
-                access_token=access_token, refresh_token=refresh_token
-            )
+            access_token, refresh_token = await auth_service.refresh_tokens(request.refresh_token)
+            return RefreshTokensResponse(access_token=access_token, refresh_token=refresh_token)
         except ValueError as e:
             await context.abort(grpc.StatusCode.UNAUTHENTICATED, str(e))
             raise

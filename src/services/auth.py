@@ -49,7 +49,9 @@ class AuthService:
             )
             refresh_token = create_refresh_token()
 
-            expires_at = datetime.now(UTC) + timedelta(days=self.jwt_config.refresh_token_expire_days)
+            expires_at = datetime.now(UTC) + timedelta(
+                days=self.jwt_config.refresh_token_expire_days
+            )
             await self.uow.refresh_token_repository.create(
                 token=refresh_token,
                 user_id=user.id,
@@ -78,7 +80,9 @@ class AuthService:
             )
             new_refresh_token = create_refresh_token()
 
-            expires_at = datetime.now(UTC) + timedelta(days=self.jwt_config.refresh_token_expire_days)
+            expires_at = datetime.now(UTC) + timedelta(
+                days=self.jwt_config.refresh_token_expire_days
+            )
             await self.uow.refresh_token_repository.create(
                 token=new_refresh_token,
                 user_id=user.id,
