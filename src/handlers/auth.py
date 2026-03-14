@@ -7,6 +7,8 @@ from dishka.integrations.grpcio import inject
 from placebrain_contracts.auth_pb2 import (
     GetMeRequest,
     GetMeResponse,
+    GetUserByEmailRequest,
+    GetUserByEmailResponse,
     LoginRequest,
     LoginResponse,
     LogoutRequest,
@@ -99,6 +101,25 @@ class AuthHandler(AuthServiceServicer):
                 username=user.username,
                 email=user.email,
                 is_verified=user.is_verified,
+            )
+        except ValueError:
+            await context.abort(grpc.StatusCode.NOT_FOUND, "User not found")
+            raise
+
+    @inject
+    async def GetUserByEmail(  # type: ignore[override]
+        self,
+        request: GetUserByEmailRequest,
+        context: grpc.aio.ServicerContext,
+        auth_service: FromDishka[AuthService],
+    ) -> GetUserByEmailResponse:
+        logger.info("GetUserByEmail called for email: %s", request.email)
+        try:
+            user = await auth_service.get_user_by_email(request.email)
+            return GetUserByEmailResponse(
+                user_id=str(user.id),
+                username=user.username,
+                email=user.email,
             )
         except ValueError:
             await context.abort(grpc.StatusCode.NOT_FOUND, "User not found")

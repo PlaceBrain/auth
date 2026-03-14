@@ -107,5 +107,12 @@ class AuthService:
                 raise ValueError("User not found")
             return user
 
+    async def get_user_by_email(self, email: str) -> User:
+        async with self.uow:
+            user = await self.uow.user_repository.get_one_or_none(email=email)
+            if not user:
+                raise ValueError("User not found")
+            return user
+
     async def validate_token(self, access_token: str) -> dict:
         return decode_access_token(access_token, self.jwt_config)
