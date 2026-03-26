@@ -41,7 +41,7 @@ class OtpService:
                 created_at=now,
             )
 
-        await self.email_sender.send_otp(email, code)
+        self.email_sender.send_otp_background(email, code)
 
     async def verify_otp(self, email: str, code: str) -> None:
         async with self.uow:
