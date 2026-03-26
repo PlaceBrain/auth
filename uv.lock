@@ -3,6 +3,15 @@ revision = 3
 requires-python = ">=3.14"
 
 [[package]]
+name = "aiosmtplib"
+version = "5.1.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/e7/ad/240a7ce4e50713b111dff8b781a898d8d4770e5d6ad4899103f84c86005c/aiosmtplib-5.1.0.tar.gz", hash = "sha256:2504a23b2b63c9de6bc4ea719559a38996dba68f73f6af4eb97be20ee4c5e6c4", size = 66176, upload-time = "2026-01-25T01:51:11.408Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/37/82/70f2c452acd7ed18c558c8ace9a8cf4fdcc70eae9a41749b5bdc53eb6f45/aiosmtplib-5.1.0-py3-none-any.whl", hash = "sha256:368029440645b486b69db7029208a7a78c6691b90d24a5332ddba35d9109d55b", size = 27778, upload-time = "2026-01-25T01:51:10.026Z" },
+]
+
+[[package]]
 name = "alembic"
 version = "1.18.4"
 source = { registry = "https://pypi.org/simple" }
@@ -54,6 +63,7 @@ name = "auth"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [
+    { name = "aiosmtplib" },
     { name = "alembic" },
     { name = "asyncpg" },
     { name = "bcrypt" },
@@ -74,13 +84,14 @@ dev = [
 
 [package.metadata]
 requires-dist = [
+    { name = "aiosmtplib", specifier = ">=2.0.0" },
     { name = "alembic", specifier = ">=1.18.4" },
     { name = "asyncpg", specifier = ">=0.31.0" },
     { name = "bcrypt", specifier = ">=4.0.0" },
     { name = "dishka", specifier = ">=1.7.2" },
     { name = "greenlet", specifier = ">=3.3.0" },
     { name = "grpcio", specifier = ">=1.76.0" },
-    { name = "placebrain-contracts", specifier = ">=0.6.0" },
+    { name = "placebrain-contracts", specifier = ">=0.10.0" },
     { name = "pydantic-settings", specifier = ">=2.12.0" },
     { name = "pyjwt", specifier = ">=2.0.0" },
     { name = "sqlalchemy", specifier = ">=2.0.45" },
@@ -313,15 +324,15 @@ wheels = [
 
 [[package]]
 name = "placebrain-contracts"
-version = "0.6.0"
+version = "0.10.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "grpcio" },
     { name = "protobuf" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/88/5a/8e1b531aba0982dd3bba790dd4faa7a253f02007fdd09cd401685b235364/placebrain_contracts-0.6.0.tar.gz", hash = "sha256:58cb165d7f9fcea19b3418ef81a5a04139a649db6539b0695134ee1acb7cc3dc", size = 28829, upload-time = "2026-03-14T23:23:34.839Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/f1/b8/c2d0d7b043c42b4e40338f8c97c7ed2a9bb1a67f4c9d32de43c28c0804ab/placebrain_contracts-0.10.0.tar.gz", hash = "sha256:65a567486f70c62c130b8f81bb8e84bf572b1bc79aa45dc9b84f7003ea9f81ce", size = 33124, upload-time = "2026-03-26T17:12:51.462Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/64/75/54fbc54b718ac699423ee35fb5aafebceb7858e85a1c4a77c1fee93ce254/placebrain_contracts-0.6.0-py3-none-any.whl", hash = "sha256:02c94093fd9843faad80a0121acd818dfa5f3ed3c97a0c13a637173675e026c0", size = 25194, upload-time = "2026-03-14T23:23:34.013Z" },
+    { url = "https://files.pythonhosted.org/packages/86/fa/fb74f01fb32ba9de3b95bb14d75e335b848f9b410402307fc2396e86dd21/placebrain_contracts-0.10.0-py3-none-any.whl", hash = "sha256:57080a26a60d214b6a3e7a5e898eba7783f349b487c4acd7847db044f619cea3", size = 31406, upload-time = "2026-03-26T17:12:52.371Z" },
 ]
 
 [[package]]

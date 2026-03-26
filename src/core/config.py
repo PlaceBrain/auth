@@ -40,6 +40,20 @@ class JWTConfig(BaseModel):
     refresh_token_expire_days: int = 30
 
 
+class SmtpConfig(BaseModel):
+    host: str
+    port: int = 587
+    username: str
+    password: str
+    from_addr: str
+
+
+class OtpConfig(BaseModel):
+    expire_minutes: int = 5
+    max_attempts: int = 5
+    resend_cooldown_seconds: int = 60
+
+
 class PostgresConfig(BaseModel):
     url: PostgresDsn = Field(default=...)
     echo: bool = Field(default=False)
@@ -55,6 +69,8 @@ class Settings(BaseSettings):
     logging: LoggingConfig = Field(default=...)
     database: PostgresConfig = Field(default=...)
     jwt: JWTConfig = Field(default=...)
+    smtp: SmtpConfig = Field(default=...)
+    otp: OtpConfig = Field(default_factory=OtpConfig)
 
     class Config:
         env_file = BASE_DIR / ".env"

@@ -4,7 +4,7 @@ from typing import Self
 
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from src.infra.db.repositories import RefreshTokenRepository, UserRepository
+from src.infra.db.repositories import OtpRequestRepository, RefreshTokenRepository, UserRepository
 
 logger = logging.getLogger(__name__)
 
@@ -25,6 +25,7 @@ class UnitOfWork(AbstractAsyncContextManager["UnitOfWork"]):
         self._session = self.session_factory()
         self.user_repository = UserRepository(self.session)
         self.refresh_token_repository = RefreshTokenRepository(self.session)
+        self.otp_request_repository = OtpRequestRepository(self.session)
         return self
 
     async def commit(self) -> None:

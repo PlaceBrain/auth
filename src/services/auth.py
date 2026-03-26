@@ -44,6 +44,9 @@ class AuthService:
             if not user or not verify_password(password, user.password):
                 raise ValueError("Invalid email or password")
 
+            if not user.is_verified:
+                raise PermissionError("Email not verified")
+
             access_token = create_access_token(
                 str(user.id), user.email, user.username, self.jwt_config
             )

@@ -17,12 +17,17 @@ from placebrain_contracts.auth_pb2 import (
     RefreshTokensResponse,
     RegisterRequest,
     RegisterResponse,
+    SendOtpRequest,
+    SendOtpResponse,
     ValidateTokenRequest,
     ValidateTokenResponse,
+    VerifyOtpRequest,
+    VerifyOtpResponse,
 )
 from placebrain_contracts.auth_pb2_grpc import AuthServiceServicer
 
 from src.services.auth import AuthService
+from src.services.otp import OtpService
 
 logger = logging.getLogger(__name__)
 
@@ -56,6 +61,9 @@ class AuthHandler(AuthServiceServicer):
         try:
             access_token, refresh_token = await auth_service.login(request.email, request.password)
             return LoginResponse(access_token=access_token, refresh_token=refresh_token)
+        except PermissionError:
+            await context.abort(grpc.StatusCode.FAILED_PRECONDITION, "Email not verified")
+            raise
         except ValueError:
             await context.abort(grpc.StatusCode.UNAUTHENTICATED, "Invalid email or password")
             raise
@@ -143,3 +151,43 @@ class AuthHandler(AuthServiceServicer):
             )
         except jwt.InvalidTokenError:
             return ValidateTokenResponse(valid=False, user_id="", email="", username="")
+
+    @inject
+    async def SendOtp(  # type: ignore[override]
+        self,
+        request: SendOtpRequest,
+        context: grpc.aio.ServicerContext,
+        otp_service: FromDishka[OtpService],
+    ) -> SendOtpResponse:
+        logger.info("SendOtp called for email: %s", request.email)
+        try:
+            await otp_service.send_otp(request.email)
+            return SendOtpResponse(success=True)
+        except ValueError as e:
+            msg = str(e)
+            if "not found" in msg.lower():
+                await context.abort(grpc.StatusCode.NOT_FOUND, msg)
+            elif "already verified" in msg.lower():
+                await context.abort(grpc.StatusCode.ALREADY_EXISTS, msg)
+            elif "wait" in msg.lower():
+                await context.abort(grpc.StatusCode.RESOURCE_EXHAUSTED, msg)
+            raise
+
+    @inject
+    async def VerifyOtp(  # type: ignore[override]
+        self,
+        request: VerifyOtpRequest,
+        context: grpc.aio.ServicerContext,
+        otp_service: FromDishka[OtpService],
+    ) -> VerifyOtpResponse:
+        logger.info("VerifyOtp called for email: %s", request.email)
+        try:
+            await otp_service.verify_otp(request.email, request.code)
+            return VerifyOtpResponse(success=True)
+        except ValueError as e:
+            msg = str(e)
+            if "too many" in msg.lower():
+                await context.abort(grpc.StatusCode.RESOURCE_EXHAUSTED, msg)
+            elif "invalid" in msg.lower() or "no active" in msg.lower():
+                await context.abort(grpc.StatusCode.INVALID_ARGUMENT, msg)
+            raise
