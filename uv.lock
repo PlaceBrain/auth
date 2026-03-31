@@ -324,15 +324,15 @@ wheels = [
 
 [[package]]
 name = "placebrain-contracts"
-version = "0.10.0"
+version = "0.12.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "grpcio" },
     { name = "protobuf" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/f1/b8/c2d0d7b043c42b4e40338f8c97c7ed2a9bb1a67f4c9d32de43c28c0804ab/placebrain_contracts-0.10.0.tar.gz", hash = "sha256:65a567486f70c62c130b8f81bb8e84bf572b1bc79aa45dc9b84f7003ea9f81ce", size = 33124, upload-time = "2026-03-26T17:12:51.462Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/af/ca/dc0865e7e0474b24f6c01971dc2fa6a264ebe001dd5c04baaa0fa449b82e/placebrain_contracts-0.12.0.tar.gz", hash = "sha256:b8707cd239385cc873cf2ee69002f93046922a230124d0603130905999290869", size = 33654, upload-time = "2026-03-27T15:27:45.699Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/86/fa/fb74f01fb32ba9de3b95bb14d75e335b848f9b410402307fc2396e86dd21/placebrain_contracts-0.10.0-py3-none-any.whl", hash = "sha256:57080a26a60d214b6a3e7a5e898eba7783f349b487c4acd7847db044f619cea3", size = 31406, upload-time = "2026-03-26T17:12:52.371Z" },
+    { url = "https://files.pythonhosted.org/packages/a3/79/9e52c367e0c2e09cea492b187da6e221f0edce5461f60df4660684d19730/placebrain_contracts-0.12.0-py3-none-any.whl", hash = "sha256:e98694f6873fe9ef99d08f2a4340915ef8a7b243b94fd3ae0fd05a372ea350d1", size = 31812, upload-time = "2026-03-27T15:27:44.817Z" },
 ]
 
 [[package]]
