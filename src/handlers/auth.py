@@ -4,28 +4,18 @@ import grpc
 import jwt
 from dishka import FromDishka
 from dishka.integrations.grpcio import inject
-from placebrain_contracts.auth_pb2 import (
-    GetMeRequest,
-    GetMeResponse,
-    GetUserByEmailRequest,
-    GetUserByEmailResponse,
-    LoginRequest,
-    LoginResponse,
-    LogoutRequest,
-    LogoutResponse,
-    RefreshTokensRequest,
-    RefreshTokensResponse,
-    RegisterRequest,
-    RegisterResponse,
-    SendOtpRequest,
-    SendOtpResponse,
-    ValidateTokenRequest,
-    ValidateTokenResponse,
-    VerifyOtpRequest,
-    VerifyOtpResponse,
-)
+from placebrain_contracts import auth_pb2 as auth_pb
 from placebrain_contracts.auth_pb2_grpc import AuthServiceServicer
 
+from src.core.exceptions import (
+    AlreadyExistsError,
+    CooldownError,
+    EmailNotVerifiedError,
+    InvalidCodeError,
+    InvalidCredentialsError,
+    MaxAttemptsExceededError,
+    NotFoundError,
+)
 from src.services.auth import AuthService
 from src.services.otp import OtpService
 
@@ -36,158 +26,160 @@ class AuthHandler(AuthServiceServicer):
     @inject
     async def Register(  # type: ignore[override]
         self,
-        request: RegisterRequest,
+        request: auth_pb.RegisterRequest,
         context: grpc.aio.ServicerContext,
         auth_service: FromDishka[AuthService],
-    ) -> RegisterResponse:
+    ) -> auth_pb.RegisterResponse:
         logger.info("Register called for email: %s", request.email)
         try:
             user_id = await auth_service.register(request.username, request.email, request.password)
-            return RegisterResponse(user_id=user_id)
-        except ValueError as e:
-            msg = str(e)
-            if "already" in msg.lower():
-                await context.abort(grpc.StatusCode.ALREADY_EXISTS, msg)
+            return auth_pb.RegisterResponse(user_id=user_id)
+        except AlreadyExistsError as e:
+            await context.abort(grpc.StatusCode.ALREADY_EXISTS, str(e))
             raise
 
     @inject
     async def Login(  # type: ignore[override]
         self,
-        request: LoginRequest,
+        request: auth_pb.LoginRequest,
         context: grpc.aio.ServicerContext,
         auth_service: FromDishka[AuthService],
-    ) -> LoginResponse:
+    ) -> auth_pb.LoginResponse:
         logger.info("Login called for email: %s", request.email)
         try:
             access_token, refresh_token = await auth_service.login(request.email, request.password)
-            return LoginResponse(access_token=access_token, refresh_token=refresh_token)
-        except PermissionError:
+            return auth_pb.LoginResponse(access_token=access_token, refresh_token=refresh_token)
+        except EmailNotVerifiedError:
             await context.abort(grpc.StatusCode.FAILED_PRECONDITION, "Email not verified")
             raise
-        except ValueError:
+        except InvalidCredentialsError:
             await context.abort(grpc.StatusCode.UNAUTHENTICATED, "Invalid email or password")
             raise
 
     @inject
     async def RefreshTokens(  # type: ignore[override]
         self,
-        request: RefreshTokensRequest,
+        request: auth_pb.RefreshTokensRequest,
         context: grpc.aio.ServicerContext,
         auth_service: FromDishka[AuthService],
-    ) -> RefreshTokensResponse:
+    ) -> auth_pb.RefreshTokensResponse:
         logger.info("RefreshTokens called")
         try:
             access_token, refresh_token = await auth_service.refresh_tokens(request.refresh_token)
-            return RefreshTokensResponse(access_token=access_token, refresh_token=refresh_token)
-        except ValueError as e:
+            return auth_pb.RefreshTokensResponse(
+                access_token=access_token, refresh_token=refresh_token
+            )
+        except InvalidCredentialsError as e:
             await context.abort(grpc.StatusCode.UNAUTHENTICATED, str(e))
             raise
 
     @inject
     async def Logout(  # type: ignore[override]
         self,
-        request: LogoutRequest,
+        request: auth_pb.LogoutRequest,
         context: grpc.aio.ServicerContext,
         auth_service: FromDishka[AuthService],
-    ) -> LogoutResponse:
+    ) -> auth_pb.LogoutResponse:
         logger.info("Logout called")
         success = await auth_service.logout(request.refresh_token)
-        return LogoutResponse(success=success)
+        return auth_pb.LogoutResponse(success=success)
 
     @inject
     async def GetMe(  # type: ignore[override]
         self,
-        request: GetMeRequest,
+        request: auth_pb.GetMeRequest,
         context: grpc.aio.ServicerContext,
         auth_service: FromDishka[AuthService],
-    ) -> GetMeResponse:
+    ) -> auth_pb.GetMeResponse:
         logger.info("GetMe called for user_id: %s", request.user_id)
         try:
             user = await auth_service.get_me(request.user_id)
-            return GetMeResponse(
+            return auth_pb.GetMeResponse(
                 user_id=str(user.id),
                 username=user.username,
                 email=user.email,
                 is_verified=user.is_verified,
             )
-        except ValueError:
+        except NotFoundError:
             await context.abort(grpc.StatusCode.NOT_FOUND, "User not found")
+            raise
+        except ValueError:
+            await context.abort(grpc.StatusCode.INVALID_ARGUMENT, "Invalid user ID format")
             raise
 
     @inject
     async def GetUserByEmail(  # type: ignore[override]
         self,
-        request: GetUserByEmailRequest,
+        request: auth_pb.GetUserByEmailRequest,
         context: grpc.aio.ServicerContext,
         auth_service: FromDishka[AuthService],
-    ) -> GetUserByEmailResponse:
+    ) -> auth_pb.GetUserByEmailResponse:
         logger.info("GetUserByEmail called for email: %s", request.email)
         try:
             user = await auth_service.get_user_by_email(request.email)
-            return GetUserByEmailResponse(
+            return auth_pb.GetUserByEmailResponse(
                 user_id=str(user.id),
                 username=user.username,
                 email=user.email,
             )
-        except ValueError:
+        except NotFoundError:
             await context.abort(grpc.StatusCode.NOT_FOUND, "User not found")
             raise
 
     @inject
     async def ValidateToken(  # type: ignore[override]
         self,
-        request: ValidateTokenRequest,
+        request: auth_pb.ValidateTokenRequest,
         context: grpc.aio.ServicerContext,
         auth_service: FromDishka[AuthService],
-    ) -> ValidateTokenResponse:
+    ) -> auth_pb.ValidateTokenResponse:
         logger.info("ValidateToken called")
         try:
             claims = await auth_service.validate_token(request.access_token)
-            return ValidateTokenResponse(
+            return auth_pb.ValidateTokenResponse(
                 valid=True,
-                user_id=claims["sub"],
-                email=claims["email"],
-                username=claims["username"],
+                user_id=claims.sub,
+                email=claims.email,
+                username=claims.username,
             )
         except jwt.InvalidTokenError:
-            return ValidateTokenResponse(valid=False, user_id="", email="", username="")
+            return auth_pb.ValidateTokenResponse(valid=False, user_id="", email="", username="")
 
     @inject
     async def SendOtp(  # type: ignore[override]
         self,
-        request: SendOtpRequest,
+        request: auth_pb.SendOtpRequest,
         context: grpc.aio.ServicerContext,
         otp_service: FromDishka[OtpService],
-    ) -> SendOtpResponse:
+    ) -> auth_pb.SendOtpResponse:
         logger.info("SendOtp called for email: %s", request.email)
         try:
             await otp_service.send_otp(request.email)
-            return SendOtpResponse(success=True)
-        except ValueError as e:
-            msg = str(e)
-            if "not found" in msg.lower():
-                await context.abort(grpc.StatusCode.NOT_FOUND, msg)
-            elif "already verified" in msg.lower():
-                await context.abort(grpc.StatusCode.ALREADY_EXISTS, msg)
-            elif "wait" in msg.lower():
-                await context.abort(grpc.StatusCode.RESOURCE_EXHAUSTED, msg)
+            return auth_pb.SendOtpResponse(success=True)
+        except NotFoundError as e:
+            await context.abort(grpc.StatusCode.NOT_FOUND, str(e))
+            raise
+        except AlreadyExistsError as e:
+            await context.abort(grpc.StatusCode.ALREADY_EXISTS, str(e))
+            raise
+        except CooldownError as e:
+            await context.abort(grpc.StatusCode.RESOURCE_EXHAUSTED, str(e))
             raise
 
     @inject
     async def VerifyOtp(  # type: ignore[override]
         self,
-        request: VerifyOtpRequest,
+        request: auth_pb.VerifyOtpRequest,
         context: grpc.aio.ServicerContext,
         otp_service: FromDishka[OtpService],
-    ) -> VerifyOtpResponse:
+    ) -> auth_pb.VerifyOtpResponse:
         logger.info("VerifyOtp called for email: %s", request.email)
         try:
             await otp_service.verify_otp(request.email, request.code)
-            return VerifyOtpResponse(success=True)
-        except ValueError as e:
-            msg = str(e)
-            if "too many" in msg.lower():
-                await context.abort(grpc.StatusCode.RESOURCE_EXHAUSTED, msg)
-            elif "invalid" in msg.lower() or "no active" in msg.lower():
-                await context.abort(grpc.StatusCode.INVALID_ARGUMENT, msg)
+            return auth_pb.VerifyOtpResponse(success=True)
+        except MaxAttemptsExceededError as e:
+            await context.abort(grpc.StatusCode.RESOURCE_EXHAUSTED, str(e))
+            raise
+        except InvalidCodeError as e:
+            await context.abort(grpc.StatusCode.INVALID_ARGUMENT, str(e))
             raise

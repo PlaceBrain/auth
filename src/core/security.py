@@ -1,3 +1,4 @@
+import asyncio
 import uuid
 from datetime import UTC, datetime, timedelta
 
@@ -5,14 +6,25 @@ import bcrypt
 import jwt
 
 from src.core.config import JWTConfig
+from src.core.dto import TokenClaims
 
 
-def hash_password(password: str) -> str:
+def _hash_password_sync(password: str) -> str:
     return bcrypt.hashpw(password.encode(), bcrypt.gensalt()).decode()
 
 
-def verify_password(password: str, hashed: str) -> bool:
+def _verify_password_sync(password: str, hashed: str) -> bool:
     return bcrypt.checkpw(password.encode(), hashed.encode())
+
+
+async def hash_password(password: str) -> str:
+    loop = asyncio.get_running_loop()
+    return await loop.run_in_executor(None, _hash_password_sync, password)
+
+
+async def verify_password(password: str, hashed: str) -> bool:
+    loop = asyncio.get_running_loop()
+    return await loop.run_in_executor(None, _verify_password_sync, password, hashed)
 
 
 def create_access_token(user_id: str, email: str, username: str, config: JWTConfig) -> str:
@@ -32,5 +44,6 @@ def create_refresh_token() -> str:
     return uuid.uuid4().hex
 
 
-def decode_access_token(token: str, config: JWTConfig) -> dict:
-    return jwt.decode(token, config.secret, algorithms=[config.algorithm])
+def decode_access_token(token: str, config: JWTConfig) -> TokenClaims:
+    payload = jwt.decode(token, config.secret, algorithms=[config.algorithm])
+    return TokenClaims(sub=payload["sub"], email=payload["email"], username=payload["username"])

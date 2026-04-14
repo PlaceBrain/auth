@@ -1,0 +1,23 @@
+class AuthServiceError(Exception):
+    """Base for all auth domain exceptions."""
+
+
+class NotFoundError(AuthServiceError): ...
+
+
+class AlreadyExistsError(AuthServiceError): ...
+
+
+class InvalidCredentialsError(AuthServiceError): ...
+
+
+class EmailNotVerifiedError(AuthServiceError): ...
+
+
+class CooldownError(AuthServiceError): ...
+
+
+class MaxAttemptsExceededError(AuthServiceError): ...
+
+
+class InvalidCodeError(AuthServiceError): ...
