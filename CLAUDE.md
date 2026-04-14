@@ -1,30 +1,30 @@
 # Auth Service
 
-- **Порт:** 50051
-- **БД:** placebrain_auth (PostgreSQL)
-- **JWT:** HS256, access 15 мин, refresh 30 дней
+- **Port:** 50051
+- **DB:** placebrain_auth (PostgreSQL)
+- **JWT:** HS256, access 15 min, refresh 30 days
 
-## Структура
+## Structure
 
 ```
 src/
 ├── main.py                      # gRPC server, DI container (Dishka)
 ├── core/
 │   ├── config.py                # Pydantic Settings (App, JWT, SMTP, OTP, Postgres)
-│   ├── dto.py                   # TokenClaims, UserDTO — dataclass'ы для передачи между слоями
-│   ├── exceptions.py            # Типизированные исключения (NotFoundError, AlreadyExistsError, ...)
-│   ├── security.py              # async hash/verify password (bcrypt через executor), JWT
+│   ├── dto.py                   # TokenClaims, UserDTO — dataclasses for passing between layers
+│   ├── exceptions.py            # Typed exceptions (NotFoundError, AlreadyExistsError, ...)
+│   ├── security.py              # async hash/verify password (bcrypt via executor), JWT
 │   └── types.py                 # IDType, UNSET sentinel
-├── dependencies/                # Dishka-провайдеры
+├── dependencies/                # Dishka providers
 │   ├── config.py                # Settings (APP scope)
 │   ├── db.py                    # DatabaseHelper (APP), UoW (REQUEST, yield-based)
 │   ├── auth.py                  # AuthService (REQUEST)
 │   └── otp.py                   # EmailSender (APP), OtpService (REQUEST)
 ├── handlers/
-│   └── auth.py                  # gRPC AuthHandler — маппинг исключений → StatusCode
+│   └── auth.py                  # gRPC AuthHandler — exception → StatusCode mapping
 ├── services/
-│   ├── auth.py                  # Регистрация, логин, токены, профиль
-│   └── otp.py                   # OTP генерация, отправка, верификация
+│   ├── auth.py                  # Registration, login, tokens, profile
+│   └── otp.py                   # OTP generation, sending, verification
 └── infra/
     ├── db/
     │   ├── helper.py            # SQLAlchemy async engine + session factory
@@ -32,27 +32,27 @@ src/
     │   ├── models/              # User, RefreshToken, OtpRequest
     │   └── repositories/        # BaseRepository[T], UserRepository, RefreshTokenRepository, OtpRequestRepository
     └── email/
-        └── sender.py            # EmailSender — fire-and-forget через asyncio.create_task
+        └── sender.py            # EmailSender — fire-and-forget via asyncio.create_task
 ```
 
-## RPC-методы
+## RPC Methods
 
 - Register, Login, RefreshTokens, Logout, GetMe, GetUserByEmail, ValidateToken, SendOtp, VerifyOtp
-- Публичные (Register, Login, SendOtp, VerifyOtp) — без user_id
-- GetUserByEmail — внутренний (для добавления участников по email)
+- Public (Register, Login, SendOtp, VerifyOtp) — no user_id
+- GetUserByEmail — internal (for adding members by email)
 
-## Protobuf-импорты
+## Protobuf Imports
 
-Импортировать proto-модули целиком, не отдельные классы:
+Import proto modules as a whole, not individual classes:
 ```python
 from placebrain_contracts import auth_pb2 as auth_pb
 # auth_pb.LoginRequest(...), auth_pb.LoginResponse(...)
 ```
-Исключение: `AuthServiceServicer`, `add_AuthServiceServicer_to_server` — импортируются поштучно из `auth_pb2_grpc`.
+Exception: `AuthServiceServicer`, `add_AuthServiceServicer_to_server` — imported individually from `auth_pb2_grpc`.
 
-## Обработка ошибок
+## Error Handling
 
-Сервисы бросают **типизированные исключения** из `core/exceptions.py`. Хендлеры ловят конкретные типы:
+Services throw **typed exceptions** from `core/exceptions.py`. Handlers catch specific types:
 
 | Exception               | gRPC StatusCode      |
 |--------------------------|----------------------|
@@ -65,20 +65,20 @@ from placebrain_contracts import auth_pb2 as auth_pb
 | `InvalidCodeError`       | `INVALID_ARGUMENT`   |
 | `ValueError` (UUID)      | `INVALID_ARGUMENT`   |
 
-**Не парсить строки ошибок** (`if "already" in msg`) — всегда ловить по типу исключения.
+**Do not parse error strings** (`if "already" in msg`) — always catch by exception type.
 
 ## UnitOfWork
 
-UoW управляется через **DI teardown** (yield-based провайдер в `dependencies/db.py`). Сессия открывается при входе в REQUEST scope, commit/rollback — при выходе.
+UoW is managed via **DI teardown** (yield-based provider in `dependencies/db.py`). Session opens on REQUEST scope entry, commit/rollback on exit.
 
-**Сервисы не оборачивают вызовы в `async with self.uow:`** — работают с репозиториями напрямую через `self.uow.user_repository.*`.
+**Services do not wrap calls in `async with self.uow:`** — they work with repositories directly via `self.uow.user_repository.*`.
 
 ## DTO
 
-Сервисы возвращают **DTO из `core/dto.py`**, не ORM-модели:
+Services return **DTOs from `core/dto.py`**, not ORM models:
 - `get_me()`, `get_user_by_email()` → `UserDTO`
 - `validate_token()` → `TokenClaims`
 
 ## bcrypt
 
-`hash_password` и `verify_password` в `core/security.py` — **async**, bcrypt вызывается через `loop.run_in_executor()`. Всегда использовать `await`.
+`hash_password` and `verify_password` in `core/security.py` are **async**, bcrypt is called via `loop.run_in_executor()`. Always use `await`.
