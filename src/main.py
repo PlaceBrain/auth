@@ -10,6 +10,7 @@ from src.core.config import Settings
 from src.dependencies.auth import AuthProvider
 from src.dependencies.config import ConfigProvider
 from src.dependencies.db import DBProvider
+from src.dependencies.kafka import KafkaProvider
 from src.dependencies.otp import OtpProvider
 from src.handlers.auth import AuthHandler
 
@@ -20,6 +21,7 @@ async def serve() -> None:
     container = make_async_container(
         ConfigProvider(),
         DBProvider(),
+        KafkaProvider(),
         AuthProvider(),
         OtpProvider(),
     )
