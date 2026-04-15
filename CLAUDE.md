@@ -3,6 +3,7 @@
 - **Port:** 50051
 - **DB:** placebrain_auth (PostgreSQL)
 - **JWT:** HS256, access 15 min, refresh 30 days
+- **No Kafka dependency** — does not publish or consume events
 
 ## Structure
 
