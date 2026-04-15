@@ -91,7 +91,7 @@ requires-dist = [
     { name = "dishka", specifier = ">=1.7.2" },
     { name = "greenlet", specifier = ">=3.3.0" },
     { name = "grpcio", specifier = ">=1.76.0" },
-    { name = "placebrain-contracts", specifier = ">=0.10.0" },
+    { name = "placebrain-contracts", specifier = ">=0.13.0" },
     { name = "pydantic-settings", specifier = ">=2.12.0" },
     { name = "pyjwt", specifier = ">=2.0.0" },
     { name = "sqlalchemy", specifier = ">=2.0.45" },
@@ -324,15 +324,16 @@ wheels = [
 
 [[package]]
 name = "placebrain-contracts"
-version = "0.12.0"
+version = "0.13.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "grpcio" },
     { name = "protobuf" },
+    { name = "pydantic" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/af/ca/dc0865e7e0474b24f6c01971dc2fa6a264ebe001dd5c04baaa0fa449b82e/placebrain_contracts-0.12.0.tar.gz", hash = "sha256:b8707cd239385cc873cf2ee69002f93046922a230124d0603130905999290869", size = 33654, upload-time = "2026-03-27T15:27:45.699Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/09/58/4f35a3b09f5f9f7710dbd3087cb06a181b0be086503dd932231f44c575c9/placebrain_contracts-0.13.0.tar.gz", hash = "sha256:f112706a122008bb603f553645424a1265dadc28668549e5b60c989daf1570b5", size = 38419, upload-time = "2026-04-15T11:46:44.094Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/a3/79/9e52c367e0c2e09cea492b187da6e221f0edce5461f60df4660684d19730/placebrain_contracts-0.12.0-py3-none-any.whl", hash = "sha256:e98694f6873fe9ef99d08f2a4340915ef8a7b243b94fd3ae0fd05a372ea350d1", size = 31812, upload-time = "2026-03-27T15:27:44.817Z" },
+    { url = "https://files.pythonhosted.org/packages/f1/74/6e2643a40b1ff83febcdbd7f6a28c8ec9ed4cea2135fc66be7dac27e0e0e/placebrain_contracts-0.13.0-py3-none-any.whl", hash = "sha256:9b7b3af2a5ea91e6938daffc06bb778c5cbb1e2bb15cafd8f1231c9098512441", size = 33737, upload-time = "2026-04-15T11:46:42.894Z" },
 ]
 
 [[package]]

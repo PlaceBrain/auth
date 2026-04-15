@@ -64,10 +64,6 @@ class PostgresConfig(BaseModel):
     pool_timeout: int = Field(default=30)
 
 
-class KafkaConfig(BaseModel):
-    url: str = Field(default="placebrain-kafka:19092")
-
-
 class Settings(BaseSettings):
     app: AppSettings = Field(default=...)
     logging: LoggingConfig = Field(default=...)
@@ -75,7 +71,6 @@ class Settings(BaseSettings):
     jwt: JWTConfig = Field(default=...)
     smtp: SmtpConfig = Field(default=...)
     otp: OtpConfig = Field(default_factory=OtpConfig)
-    kafka: KafkaConfig = Field(default_factory=KafkaConfig)
 
     class Config:
         env_file = BASE_DIR / ".env"
